@@ -4,7 +4,8 @@ import dev.kqmvs2.otherside.Otherside;
 import dev.kqmvs2.otherside.OthersideLogger;
 
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.TabExecutor;
 import org.bukkit.command.CommandSender;
@@ -25,7 +26,7 @@ public class OthersideCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String[] args) {
-        final String USAGE_MSG = ChatColor.YELLOW + "Usage: /otherside <reload|verbose>";
+        final String USAGE_MSG = "Usage: /otherside <reload|verbose>";
 
         if (args.length == 1) {
             String subcommandStr = args[0];
@@ -37,10 +38,10 @@ public class OthersideCommand implements TabExecutor {
                     doVerboseSubcommand(sender);
                     break;
                 default:
-                    sender.sendMessage(USAGE_MSG + ". Unknown subcommand.");
+                    sender.sendMessage(Component.text(USAGE_MSG + ". Unknown subcommand.", NamedTextColor.YELLOW));
             }
         } else {
-            sender.sendMessage(USAGE_MSG + ". Must have exact one argument.");
+            sender.sendMessage(Component.text(USAGE_MSG + ". Must have exact one argument.", NamedTextColor.YELLOW));
         }
         return false;
     }
@@ -57,14 +58,14 @@ public class OthersideCommand implements TabExecutor {
     }
 
     private void doReloadSubcommand(CommandSender sender) {
-        final String RELOADED_MSG = ChatColor.GREEN + "Configuration reloaded";
-        final String RELOAD_ERROR_MSG = ChatColor.RED + "Error reloading config: %s. Some changes may not have been applied, " +
+        final String RELOADED_MSG = "Configuration reloaded";
+        final String RELOAD_ERROR_MSG = "Error reloading config: %s. Some changes may not have been applied, " +
                 "check the console for more details";
         try {
             plugin.getOthersideConfig().loadAndParseConfig();
-            sender.sendMessage(RELOADED_MSG);
+            sender.sendMessage(Component.text(RELOADED_MSG, NamedTextColor.GREEN));
         } catch (InvalidConfigurationException ex) {
-            sender.sendMessage(String.format(RELOAD_ERROR_MSG, ex.getMessage()));
+            sender.sendMessage(Component.text(String.format(RELOAD_ERROR_MSG, ex.getMessage()), NamedTextColor.RED));
             this.plugin.getOthersideLogger().getLogger().log(Level.SEVERE, RELOAD_ERROR_MSG, ex);
         }
     }

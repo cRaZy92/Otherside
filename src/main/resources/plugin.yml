@@ -1,7 +1,7 @@
 name: Otherside
 version: '${project.version}'
 main: dev.kqmvs2.otherside.Otherside
-api-version: 1.13
+api-version: '26.3'
 authors: [ kqmvs2 ]
 description: Adds temporary persistency to mobs going through portals
 

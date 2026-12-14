@@ -3,7 +3,7 @@ package dev.kqmvs2.otherside.despawning;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import dev.kqmvs2.otherside.Otherside;
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.persistence.PersistentDataContainer;
 
@@ -23,18 +23,18 @@ public class DespawnImmunityManager {
         this.plugin = plugin;
     }
 
-    public void setImmuneToHardDespawn(LivingEntity entity, boolean immune) {
+    public void setImmuneToHardDespawn(Mob entity, boolean immune) {
         PersistentDataContainer pdc = entity.getPersistentDataContainer();
         if (immune) {
-            if (!entity.getRemoveWhenFarAway()) return;
+            if (entity.isPersistenceRequired()) return;
             long unixEpoch = System.currentTimeMillis() / 1000L;
             pdc.set(HARD_DESPAWN_EXEMPT_SINCE_KEY, PersistentDataType.LONG, unixEpoch);
-            entity.setRemoveWhenFarAway(false);
+            entity.setPersistenceRequired(true);
             this.plugin.getOthersideLogger().logBecamePersistent(entity);
         } else {
             if (pdc.has(HARD_DESPAWN_EXEMPT_SINCE_KEY, PersistentDataType.LONG)) {
                 pdc.remove(HARD_DESPAWN_EXEMPT_SINCE_KEY);
-                entity.setRemoveWhenFarAway(true);
+                entity.setPersistenceRequired(false);
                 this.plugin.getOthersideLogger().logStoppedBeingPersistent(entity);
             }
         }
@@ -61,7 +61,7 @@ public class DespawnImmunityManager {
         }
     }
 
-    public void removeDespawnImmunityIfExpired(LivingEntity entity) {
+    public void removeDespawnImmunityIfExpired(Mob entity) {
         getHardDespawnImmuneSinceTimestamp(entity).ifPresent(timestamp -> {
             long secondsElapsed = Duration.between(timestamp, Instant.now()).getSeconds();
             if (secondsElapsed >= plugin.getOthersideConfig().getDespawnSeconds(entity.getType())) {
@@ -70,7 +70,7 @@ public class DespawnImmunityManager {
         });
     }
 
-    public void enqueueImmunityRemoval(LivingEntity entity) {
+    public void enqueueImmunityRemoval(Mob entity) {
         Instant removalTimestamp = Instant.now().plusSeconds(plugin.getOthersideConfig().getDespawnSeconds(entity.getType()));
         exemptionRemovalTasks.add(new DespawnImmunityRemovalTask(entity, removalTimestamp));
     }

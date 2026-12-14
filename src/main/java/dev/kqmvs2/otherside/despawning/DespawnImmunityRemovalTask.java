@@ -1,14 +1,14 @@
 package dev.kqmvs2.otherside.despawning;
 
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 
 import java.time.Instant;
 
 public class DespawnImmunityRemovalTask {
-    private final LivingEntity entity;
+    private final Mob entity;
     private final Instant dueTimestamp;
 
-    public DespawnImmunityRemovalTask(LivingEntity entity, Instant dueTimestamp) {
+    public DespawnImmunityRemovalTask(Mob entity, Instant dueTimestamp) {
         this.entity = entity;
         this.dueTimestamp = dueTimestamp;
     }
@@ -17,7 +17,7 @@ public class DespawnImmunityRemovalTask {
         return Instant.now().isAfter(dueTimestamp);
     }
 
-    public LivingEntity getEntity() {
+    public Mob getEntity() {
         return entity;
     }
 }

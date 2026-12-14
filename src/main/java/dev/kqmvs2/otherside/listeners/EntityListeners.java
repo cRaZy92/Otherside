@@ -3,7 +3,7 @@ package dev.kqmvs2.otherside.listeners;
 import dev.kqmvs2.otherside.despawning.DespawnImmunityManager;
 import dev.kqmvs2.otherside.OthersideLogger;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPortalEvent;
@@ -26,9 +26,9 @@ public class EntityListeners implements Listener {
         List<Entity> allPortalingEntities = new ArrayList<>(event.getEntity().getPassengers());
         allPortalingEntities.add(event.getEntity());
         for (Entity entity : allPortalingEntities) {
-            if (entity instanceof LivingEntity livingEntity && livingEntity.getRemoveWhenFarAway()) {
-                despawnManager.setImmuneToHardDespawn(livingEntity, true);
-                despawnManager.enqueueImmunityRemoval(livingEntity);
+            if (entity instanceof Mob mob && !mob.isPersistenceRequired()) {
+                despawnManager.setImmuneToHardDespawn(mob, true);
+                despawnManager.enqueueImmunityRemoval(mob);
             }
         }
     }
@@ -36,8 +36,8 @@ public class EntityListeners implements Listener {
     @EventHandler
     public void on(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
-            if (entity instanceof LivingEntity livingEntity && !livingEntity.getRemoveWhenFarAway()) {
-                despawnManager.removeDespawnImmunityIfExpired(livingEntity);
+            if (entity instanceof Mob mob && mob.isPersistenceRequired()) {
+                despawnManager.removeDespawnImmunityIfExpired(mob);
             }
         }
     }
